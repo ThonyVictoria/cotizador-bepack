@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="BePack"/>
+<meta name="theme-color" content="#1A5E20"/>
+<meta name="description" content="Cotizador BePack Solutions — Empaques 100% Biodegradables"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Cotizador BePack</title>
+<style>
+:root {
+  --verde-dark:   #1A5E20;
+  --verde-med:    #2E7D32;
+  --verde-light:  #43A047;
+  --verde-pale:   #E8F5E9;
+  --verde-border: #C8E6C9;
+  --blanco:       #FFFFFF;
+  --gris-fondo:   #F4F6F4;
+  --gris-card:    #FFFFFF;
+  --gris-borde:   #E0E8E0;
+  --texto-dark:   #1B2E1B;
+  --texto-mid:    #4A6741;
+  --texto-light:  #7A9A7A;
+  --acento:       #FF6F00;
+  --radius:       12px;
+  --shadow:       0 2px 12px rgba(26,94,32,0.10);
+  --shadow-lg:    0 4px 24px rgba(26,94,32,0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--gris-fondo);
+  color: var(--texto-dark);
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, var(--verde-dark) 0%, var(--verde-med) 100%);
+  padding: 16px 20px 14px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+}
+.header-inner { display: flex; align-items: center; gap: 12px; }
+.logo-badge {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 900; color: #fff;
+  flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.25);
+}
+.header-title { flex: 1; }
+.header-title h1 { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+.header-title p { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+.header-num {
+  font-size: 11px; color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.12);
+  padding: 4px 8px; border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex; background: var(--verde-dark);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.tab {
+  flex: 1; padding: 10px 4px; text-align: center;
+  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.55);
+  cursor: pointer; transition: all 0.2s; border: none; background: none;
+  position: relative;
+}
+.tab.active { color: #fff; }
+.tab.active::after {
+  content: ''; position: absolute; bottom: 0; left: 20%; right: 20%;
+  height: 2.5px; background: #69F0AE; border-radius: 2px;
+}
+
+/* ── PÁGINAS ── */
+.page { display: none; padding: 16px; gap: 14px; flex-direction: column; }
+.page.active { display: flex; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--gris-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--gris-borde);
+}
+.card-header {
+  background: var(--verde-pale);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--verde-border);
+}
+.card-header-icon { font-size: 16px; }
+.card-header h3 { font-size: 13px; font-weight: 700; color: var(--verde-dark); }
+.card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ── CAMPOS ── */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label {
+  font-size: 11px; font-weight: 600; color: var(--texto-mid);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.field input, .field select {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 9px; font-size: 15px;
+  color: var(--texto-dark); background: var(--blanco);
+  appearance: none; -webkit-appearance: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--verde-light);
+  box-shadow: 0 0 0 3px rgba(67,160,71,0.15);
+}
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232E7D32' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── PREVIEW ESCALONES ── */
+.escalon-card {
+  background: var(--gris-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--gris-borde);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.escalon-card:active { transform: scale(0.985); }
+.escalon-header {
+  padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.escalon-rango {
+  font-size: 12px; font-weight: 700; color: var(--blanco);
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.escalon-cyreles {
+  font-size: 10px; color: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.15);
+  padding: 2px 7px; border-radius: 4px;
+}
+.escalon-body { padding: 12px 14px; }
+.escalon-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.escalon-label { font-size: 11px; color: var(--texto-light); }
+.escalon-val { font-size: 14px; font-weight: 600; color: var(--texto-dark); }
+.escalon-total {
+  margin-top: 8px; padding-top: 10px;
+  border-top: 1px solid var(--gris-borde);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.escalon-total-label { font-size: 11px; font-weight: 700; color: var(--texto-mid); }
+.escalon-total-val { font-size: 18px; font-weight: 800; color: var(--verde-dark); }
+
+/* Colores por escalón */
+.esc-0 .escalon-header { background: linear-gradient(90deg, #388E3C, #43A047); }
+.esc-1 .escalon-header { background: linear-gradient(90deg, #1B5E20, #2E7D32); }
+.esc-2 .escalon-header { background: linear-gradient(90deg, #0D3B12, #1A5E20); }
+
+/* ── RESUMEN TOTAL ── */
+.resumen-card {
+  background: linear-gradient(135deg, var(--verde-dark), var(--verde-med));
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-lg);
+}
+.resumen-title { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 600; margin-bottom: 4px; }
+.resumen-total { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.resumen-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+.resumen-foto { 
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  font-size: 12px; color: rgba(255,255,255,0.75);
+  display: flex; justify-content: space-between;
+}
+
+/* ── DATOS TÉCNICOS ── */
+.tech-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--verde-pale); border: 1px solid var(--verde-border);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 11px; color: var(--verde-dark); font-weight: 600;
+}
+.tech-pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; }
+
+/* ── ALERTA ── */
+.alerta {
+  background: #FFF3E0; border: 1px solid #FFB74D;
+  border-radius: 9px; padding: 10px 14px;
+  font-size: 12px; color: #E65100; font-weight: 600;
+  display: none;
+}
+.alerta.visible { display: block; }
+
+/* ── BOTÓN GENERAR PDF ── */
+.btn-pdf {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--verde-dark), var(--verde-med));
+  color: #fff; font-size: 16px; font-weight: 800;
+  border: none; border-radius: var(--radius);
+  cursor: pointer; letter-spacing: 0.3px;
+  box-shadow: 0 4px 16px rgba(26,94,32,0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-pdf:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(26,94,32,0.25); }
+
+/* ── PÁGINA PDF ── */
+.pdf-ref-box {
+  background: var(--verde-pale);
+  border: 1px solid var(--verde-border);
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--verde-dark);
+  line-height: 1.6;
+  font-weight: 500;
+}
+.pdf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pdf-table th {
+  background: var(--verde-dark); color: #fff;
+  padding: 8px 6px; text-align: center; font-size: 10px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.pdf-table td {
+  padding: 9px 6px; text-align: center;
+  border-bottom: 1px solid var(--gris-borde);
+  font-size: 12px;
+}
+.pdf-table tr:nth-child(even) td { background: var(--gris-fondo); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--verde-dark); color: #fff;
+  padding: 12px 20px; border-radius: 24px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 999; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── SPINNER ── */
+.spinner {
+  display: none; align-items: center; justify-content: center;
+  padding: 30px;
+}
+.spinner.show { display: flex; }
+.spin {
+  width: 32px; height: 32px;
+  border: 3px solid var(--verde-border);
+  border-top-color: var(--verde-dark);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-badge">BP</div>
+    <div class="header-title">
+      <h1>BePack Solutions</h1>
+      <p>Cotizador de empaques biodegradables</p>
+    </div>
+    <div class="header-num" id="headerNum">MR0001-2026</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('datos')">📋 Datos</button>
+  <button class="tab" onclick="showTab('preview')">📊 Preview</button>
+  <button class="tab" onclick="showTab('pdf')">📄 PDF</button>
+</div>
+
+<!-- ═══ TAB: DATOS ═══ -->
+<div class="page active" id="tab-datos">
+
+  <!-- Cliente -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">👤</span>
+      <h3>Datos del Cliente</h3>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>N° Cotización</label>
+        <input type="text" id="numCot" value="MR0001 - 2026" oninput="actualizar()"/>
+      </div>
+      <div class="field">
+        <label>Cliente / Referencia</label>
+        <input type="text" id="cliente" value="PROMOFORMAS" oninput="actualizar()"/>
+      </div>
+      <div class="field">
+        <label>Sres / Distribuidor</label>
+        <input type="text" id="distribuidor" value="LASTRA" oninput="actualizar()"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Producto -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">📦</span>
+      <h3>Producto</h3>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Tipo de producto</label>
+        <select id="producto" onchange="actualizar()">
+          <option value="BOLSA-BOLSILLO">Bolsa / Bolsillo</option>
+          <option value="LAMINA">Lámina</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Material</label>
+          <select id="material" onchange="actualizar()">
+            <option value="NATURAL">Natural</option>
+            <option value="KRAFT">Kraft</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mat. Técnico</label>
+          <select id="matTec" onchange="actualizar()">
+            <option value="BIOFLEX">BioFlex</option>
+            <option value="ALTA">Alta</option>
+            <option value="BAJA">Baja</option>
+            <option value="PP">PP</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimensiones -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">📐</span>
+      <h3>Dimensiones</h3>
+    </div>
+    <div class="card-body">
+      <div class="row-2">
+        <div class="field">
+          <label>Ancho (cm)</label>
+          <input type="number" id="ancho" value="28" step="0.5" oninput="actualizar()"/>
+        </div>
+        <div class="field">
+          <label>Largo (cm)</label>
+          <input type="number" id="largo" value="30" step="0.5" oninput="actualizar()"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Calibre (mil)</label>
+        <input type="number" id="calibre" value="1.5" step="0.1" oninput="actualizar()"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Impresión -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">🖨️</span>
+      <h3>Impresión</h3>
+    </div>
+    <div class="card-body">
+      <div class="row-2">
+        <div class="field">
+          <label>Tipo impresión</label>
+          <select id="impresion" onchange="actualizar()">
+            <option value="REGISTRO">Registro</option>
+            <option value="CONTINUA">Continua</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sellado</label>
+          <select id="sellado" onchange="actualizar()">
+            <option value="FONDO">Fondo</option>
+            <option value="LATERAL">Lateral</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Tintas</label>
+          <select id="tintas" onchange="actualizar()">
+            <option value="0">0</option>
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Caras</label>
+          <select id="caras" onchange="actualizar()">
+            <option value="1" selected>1 cara</option>
+            <option value="2">2 caras</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ajustes -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">⚙️</span>
+      <h3>Ajustes Comerciales</h3>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Ajuste comercial (%)</label>
+        <input type="number" id="ajuste" value="0" step="0.5" oninput="actualizar()"/>
+      </div>
+      <div class="field">
+        <label>Fotopolímeros</label>
+        <select id="modoFoto" onchange="actualizar()">
+          <option value="INCLUIR EN TOTAL">Incluir en total</option>
+          <option value="COTIZAR POR APARTE">Cotizar por aparte</option>
+          <option value="NO COTIZAR">No cotizar</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="alerta" id="alerta"></div>
+
+  <button class="btn-pdf" onclick="showTab('preview')">
+    Ver Preview →
+  </button>
+
+</div>
+
+<!-- ═══ TAB: PREVIEW ═══ -->
+<div class="page" id="tab-preview">
+
+  <div class="resumen-card">
+    <div class="resumen-title">TOTAL GENERAL (escalón mínimo)</div>
+    <div class="resumen-total" id="prev-total">$0</div>
+    <div class="resumen-sub" id="prev-peso">Peso unitario: — g</div>
+    <div class="resumen-foto" id="prev-foto">
+      <span>Fotopolímeros</span><span>—</span>
+    </div>
+  </div>
+
+  <div class="tech-pills" id="prev-pills" style="background:#fff;border-radius:12px;border:1px solid var(--gris-borde);">
+    <span class="tech-pill">—</span>
+  </div>
+
+  <div id="escalones-container"></div>
+
+  <button class="btn-pdf" onclick="showTab('pdf')">
+    📄 Ir al PDF →
+  </button>
+
+</div>
+
+<!-- ═══ TAB: PDF ═══ -->
+<div class="page" id="tab-pdf">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">📄</span>
+      <h3>Vista previa de la cotización</h3>
+    </div>
+    <div class="card-body" style="gap:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--texto-light);">
+        <span id="pdf-num">—</span>
+        <span id="pdf-fecha">—</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;" id="pdf-cliente">—</div>
+      <div class="pdf-ref-box" id="pdf-ref">—</div>
+    </div>
+  </div>
+
+  <div class="card" style="overflow-x:auto;">
+    <table class="pdf-table" id="pdf-table">
+      <thead>
+        <tr>
+          <th>KG</th>
+          <th>CANT. MÍN. UNIDADES</th>
+          <th>PRECIO/UNIT</th>
+          <th>TOTAL MAT.</th>
+          <th>CYRELES</th>
+        </tr>
+      </thead>
+      <tbody id="pdf-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="resumen-card" id="pdf-resumen"></div>
+
+  <button class="btn-pdf" onclick="generarPDF()">
+    ⬇️ Descargar PDF
+  </button>
+
+  <div style="font-size:11px;color:var(--texto-light);text-align:center;padding:4px 0 8px;">
+    El PDF se descarga automáticamente. En iPhone, selecciona "Guardar en Archivos" o comparte por WhatsApp.
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- jsPDF para generar PDF en el browser -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATOS EMBEBIDOS — TABLA DE PRECIOS BEPACK
+// ═══════════════════════════════════════════════════════════════
+const PRECIOS = [
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",0,1,34327.3],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,1,35743.55],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,1,37092.37],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,1,38374.76],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,1,39593.7],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",0,1,34327.3],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,1,39317.91],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,1,43901.61],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,1,48079.39],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,1,51851.25],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",0,1,28907.36],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,1,30100.17],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,1,31238.32],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,1,32323.43],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,1,33357.08],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",0,1,28907.36],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,1,33113.34],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,1,36977.88],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,1,40501.62],
+["LAMINA","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,1,43685.16],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",0,1,25810.15],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,1,26875.28],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,1,27895.16],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,1,28871.24],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,1,29804.95],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",0,1,25810.15],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,1,29580.92],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,1,33046.45],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,1,36207.74],
+["LAMINA","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,1,39065.79],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,25649.16],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,26706.89],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,27714.77],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,28674.33],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,29586.1],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,25649.16],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,29390.96],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,32802.41],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,35883.54],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,38634.33],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,21592.95],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,22484.47],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,23337.07],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,24152.29],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,24930.67],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,21592.95],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,24749.88],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,27647.36],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,30285.39],
+["LAMINA","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,32664.95],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,19285.57],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,20082.18],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,20844.13],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,21572.95],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,22269.13],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,19285.57],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,22103.93],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,24683.35],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,27023.82],
+["LAMINA","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,29125.35],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,19284.97],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,20081.55],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,20843.47],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,21572.27],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,22268.42],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,19284.97],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,22103.28],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,24682.67],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,27023.1],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,29124.6],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,16238.86],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,16908.93],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,17549.68],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,18161.72],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,18745.65],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,16238.86],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,18611.66],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,20790.52],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,22776.45],
+["LAMINA","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,24569.45],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,14499.62],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,15098.94],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,15672.77],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,16221.67],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,16746.14],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,14499.62],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,16624.87],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,18566.18],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,20323.55],
+["LAMINA","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,21897.0],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",0,1,38447.38],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,1,40033.08],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,1,43636.41],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,1,46037.61],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,1,47638.74],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",0,1,38447.38],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,1,43992.74],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,1,49130.94],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,1,53861.9],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,1,58185.62],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",0,1,32374.38],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,1,33709.46],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,1,36737.27],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,1,38782.18],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,1,40112.03],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",0,1,32374.38],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,1,37054.56],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,1,41361.41],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,1,45295.04],
+["LAMINA","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,1,48855.45],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",0,1,28913.78],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,1,30104.43],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,1,32803.69],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,1,34637.91],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,1,35840.76],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",0,1,28913.78],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,1,33105.47],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,1,36960.13],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,1,40477.86],
+["LAMINA","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,1,43659.54],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,28742.75],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,29929.91],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,32616.24],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,34413.31],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,35610.68],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,28742.75],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,32921.37],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,36742.46],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,40205.02],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,43309.05],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,24191.72],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,25191.4],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,27458.79],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,28977.3],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,30001.58],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,24191.72],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,27718.84],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,30937.82],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,33848.66],
+["LAMINA","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,36450.24],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,21606.47],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,22497.51],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,24513.7],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,25875.99],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,26790.16],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,21606.47],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,24767.44],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,27647.01],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,30256.23],
+["LAMINA","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,32595.1],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,21605.27],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,22496.27],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,24512.31],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,25874.55],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,26788.66],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,21605.27],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,24766.17],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,27645.68],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,30254.85],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,32593.66],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,18192.22],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,18941.35],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,20641.57],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,21789.53],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,22559.15],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,18192.22],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,20848.93],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,23283.89],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,25497.21],
+["LAMINA","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,27489.0],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,16249.53],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,16919.77],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,18431.86],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,19454.93],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,20142.56],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,16249.53],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,18623.82],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,20793.86],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,22770.93],
+["LAMINA","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,24553.02],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",0,1,38447.38],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,1,40033.08],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,1,41539.26],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,1,42967.24],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,1,44319.78],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",0,1,38447.38],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,1,43992.74],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,1,49130.94],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,1,53861.9],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,1,58185.62],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,2,41619.46],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,2,44791.42],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,2,47487.0],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,2,49192.18],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,2,49578.1],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,2,60814.5],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,2,69275.5],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,2,76538.24],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",0,1,32374.38],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,1,33709.46],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,1,34983.31],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,1,36197.6],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,1,37353.89],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",0,1,32374.38],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,1,37054.56],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,1,41361.41],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,1,45295.04],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,1,48855.45],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,2,35044.54],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,2,37592.24],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,2,40020.82],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,2,41333.4],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,2,41734.72],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,2,50748.82],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,2,58390.08],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,2,65210.9],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",0,1,28913.78],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,1,30104.43],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,1,31239.77],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,1,32321.7],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,1,33351.71],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",0,1,28913.78],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,1,33105.47],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,1,36960.13],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,1,40477.86],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,1,43659.54],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,2,31294.08],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,2,33565.76],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,2,35729.62],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,2,36790.02],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,2,37295.15],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,2,45007.26],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,2,52055.72],
+["BOLSA-BOLSILLO","NATURAL","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,2,58320.72],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,28742.75],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,29929.91],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,31068.82],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,32161.03],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,33207.04],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,28742.75],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,32921.37],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,36742.46],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,40205.02],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,43309.05],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,2,31117.07],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,2,33397.89],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,2,35579.27],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,2,36614.33],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,2,37109.74],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,2,45484.92],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,2,52410.03],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,2,58618.1],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,24191.72],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,25191.4],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,26153.72],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,27079.73],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,27970.45],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,24191.72],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,27718.84],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,30937.82],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,33848.66],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,36450.24],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,2,26198.08],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,2,28115.44],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,2,29959.46],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,2,30749.18],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,2,31243.87],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,2,38156.64],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,2,44197.52],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,2,49600.48],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,21606.47],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,22497.51],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,23354.27],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,24177.53],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,24967.97],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,21606.47],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,24767.44],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,27647.01],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,30256.23],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,32595.1],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,2,23387.55],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,2,25102.03],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,2,26748.59],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,2,27434.77],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,2,27928.37],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,2,34294.02],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,2,39812.46],
+["BOLSA-BOLSILLO","NATURAL","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,2,44793.2],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,21605.27],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,22496.27],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,23352.95],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,24176.13],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,24966.49],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,21605.27],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,24766.17],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,27645.68],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,30254.85],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,32593.66],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,2,23385.95],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,2,25099.9],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,2,26745.93],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,2,27431.96],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,2,27926.34],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,2,34291.36],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,2,39808.7],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,2,44788.24],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,18192.22],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,18941.35],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,19664.28],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,20361.6],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,21033.82],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,18192.22],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,20848.93],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,23283.89],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,25497.21],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,27489.0],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,2,19697.97],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,2,21136.56],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,2,22523.18],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,2,23037.7],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,2,23535.46],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,2,28567.78],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,2,32994.42],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,2,36978.0],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,16249.53],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,16919.77],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,17566.78],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,18190.89],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,18792.44],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,16249.53],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,18623.82],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,20793.86],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,22770.93],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,24553.02],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,2,17589.54],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,2,18883.56],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,2,20131.78],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,2,20671.18],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,2,20998.22],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,2,25247.72],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,2,29041.86],
+["BOLSA-BOLSILLO","NATURAL","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,2,32471.04],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",0,1,38447.38],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,1,40033.08],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,1,43636.41],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,1,46037.61],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,1,47638.74],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",0,1,38447.38],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,1,43992.74],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,1,49130.94],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,1,53861.9],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,1,58185.62],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",1,2,41619.46],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",2,2,48272.82],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",3,2,51074.22],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","CONTINUA",4,2,53276.48],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",1,2,49578.1],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",2,2,60814.5],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",3,2,69275.5],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 10 A 15 CM.","REGISTRO",4,2,76538.24],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",0,1,32374.38],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,1,33709.46],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,1,36737.27],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,1,38782.18],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,1,40112.03],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",0,1,32374.38],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,1,37054.56],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,1,41361.41],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,1,45295.04],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,1,48855.45],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",1,2,35044.54],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",2,2,40610.54],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",3,2,43014.36],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","CONTINUA",4,2,44923.83],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",1,2,41734.72],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",2,2,50748.82],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",3,2,58390.08],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","DE 15 A 20 CM.","REGISTRO",4,2,65210.9],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",0,1,28913.78],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,1,30104.43],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,1,32803.69],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,1,34637.91],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,1,35840.76],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",0,1,28913.78],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,1,33105.47],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,1,36960.13],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,1,40477.86],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,1,43659.54],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",1,2,31294.08],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",2,2,36303.59],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",3,2,38475.0],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","CONTINUA",4,2,40134.55],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",1,2,37295.15],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",2,2,45007.26],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",3,2,52055.72],
+["BOLSA-BOLSILLO","KRAFT","DE 30 A 50 KG.","MÁS DE 20 CM.","REGISTRO",4,2,58320.72],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,28742.75],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,29929.91],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,32616.24],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,34413.31],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,35610.68],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,28742.75],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,32921.37],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,36742.46],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,40205.02],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,43309.05],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",1,2,31117.07],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",2,2,36132.27],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",3,2,38298.64],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","CONTINUA",4,2,39215.55],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",1,2,37109.74],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",2,2,45484.92],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",3,2,52410.03],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 10 A 15 CM.","REGISTRO",4,2,58618.1],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,24191.72],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,25191.4],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,27458.79],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,28977.3],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,30001.58],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,24191.72],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,27718.84],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,30937.82],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,33848.66],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,36450.24],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",1,2,26198.08],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",2,2,30408.47],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",3,2,32239.33],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","CONTINUA",4,2,33001.74],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",1,2,31243.87],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",2,2,38156.64],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",3,2,44197.52],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","DE 15 A 20 CM.","REGISTRO",4,2,49600.48],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,21606.47],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,22497.51],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,24513.7],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,25875.99],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,26790.16],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,21606.47],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,24767.44],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,27647.01],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,30256.23],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,32595.1],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",1,2,23387.55],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",2,2,27164.47],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",3,2,28816.09],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","CONTINUA",4,2,29468.97],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",1,2,27928.37],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",2,2,34294.02],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",3,2,39812.46],
+["BOLSA-BOLSILLO","KRAFT","DE 50 A 100 KG.","MÁS DE 20 CM.","REGISTRO",4,2,44793.2],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",0,1,21605.27],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,1,22496.27],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,1,24512.31],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,1,25874.55],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,1,26788.66],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",0,1,21605.27],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,1,24766.17],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,1,27645.68],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,1,30254.85],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,1,32593.66],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",1,2,23385.95],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",2,2,27162.04],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",3,2,28813.41],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","CONTINUA",4,2,29466.14],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",1,2,27926.34],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",2,2,34291.36],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",3,2,39808.7],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 10 A 15 CM.","REGISTRO",4,2,44788.24],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",0,1,18192.22],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,1,18941.35],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,1,20641.57],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,1,21789.53],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,1,22559.15],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",0,1,18192.22],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,1,20848.93],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,1,23283.89],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,1,25497.21],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,1,27489.0],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",1,2,19697.97],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",2,2,22881.34],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",3,2,24248.42],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","CONTINUA",4,2,24815.07],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",1,2,23535.46],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",2,2,28567.78],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",3,2,32994.42],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","DE 15 A 20 CM.","REGISTRO",4,2,36978.0],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",0,1,16249.53],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,1,16919.77],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,1,18431.86],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,1,19454.93],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,1,20142.56],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",0,1,16249.53],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,1,18623.82],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,1,20793.86],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,1,22770.93],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,1,24553.02],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",1,2,17589.54],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",2,2,20471.63],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",3,2,21694.87],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","CONTINUA",4,2,22256.32],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",1,2,20998.22],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",2,2,25247.72],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",3,2,29041.86],
+["BOLSA-BOLSILLO","KRAFT","MÁS DE 100 KG.","MÁS DE 20 CM.","REGISTRO",4,2,32471.04],
+];
+
+const PARAMS = {
+  densidad: 0.95,
+  factorCapasLamina: 1,
+  factorCapasBolsa: 2,
+  valorCm2Foto: 120,
+  cobertura: 1.0,
+  factoresMat: { BIOFLEX:1.01533, ALTA:1.01533, BAJA:0.96353, PP:0.94281 },
+  rodillosFondo: [30,60],
+  rodillosLateral: [30,33,35,37,40,45,50,55,60]
+};
+
+// ═══════════════════════════════════════════════════════════════
+// MOTOR DE CÁLCULO
+// ═══════════════════════════════════════════════════════════════
+function getRangoKg(kg) {
+  if (kg <= 50) return "DE 30 A 50 KG.";
+  if (kg <= 100) return "DE 50 A 100 KG.";
+  return "MÁS DE 100 KG.";
+}
+function getRangoTam(ancho) {
+  if (ancho < 15) return "DE 10 A 15 CM.";
+  if (ancho <= 20) return "DE 15 A 20 CM.";
+  return "MÁS DE 20 CM.";
+}
+function buscarPrecio(prod, mat, rkg, rtam, imp, tintas, caras) {
+  const c = prod === "LAMINA" ? 1 : caras;
+  const r = PRECIOS.find(p =>
+    p[0]===prod && p[1]===mat && p[2]===rkg &&
+    p[3]===rtam && p[4]===imp && p[5]===tintas && p[6]===c
+  );
+  return r ? r[7] : 0;
+}
+function calcPesoUnitario(ancho, largo, calibre, matTec, esLamina) {
+  const fc = esLamina ? PARAMS.factorCapasLamina : PARAMS.factorCapasBolsa;
+  const fm = PARAMS.factoresMat[matTec] || 1;
+  const micras = calibre * 25.4;
+  return ancho * largo * (micras/10000) * PARAMS.densidad * fc * fm;
+}
+function calcFoto(ancho, largo, imp, sellado, tintas, caras, prod, modoFoto) {
+  if (modoFoto === "NO COTIZAR" || tintas === 0) return 0;
+  const nFoto = prod==="LAMINA" ? tintas*2 : tintas*caras;
+  let rep;
+  if (imp === "CONTINUA") {
+    rep = largo < 35 ? 30 : 33;
+  } else {
+    if (sellado === "FONDO") {
+      const rod = PARAMS.rodillosFondo.find(r => r % largo === 0 || largo % r === 0)
+               || PARAMS.rodillosFondo.find(r => r >= largo)
+               || PARAMS.rodillosFondo[PARAMS.rodillosFondo.length-1];
+      rep = Math.round(rod/largo);
+    } else {
+      rep = 1;
+    }
+  }
+  return ancho * rep * PARAMS.cobertura * nFoto * PARAMS.valorCm2Foto;
+}
+
+let ultimoResultado = null;
+
+function calcular() {
+  const prod = document.getElementById('producto').value;
+  const mat = document.getElementById('material').value;
+  const matTec = document.getElementById('matTec').value;
+  const ancho = parseFloat(document.getElementById('ancho').value)||0;
+  const largo = parseFloat(document.getElementById('largo').value)||0;
+  const calibre = parseFloat(document.getElementById('calibre').value)||0;
+  const imp = document.getElementById('impresion').value;
+  const sellado = document.getElementById('sellado').value;
+  const tintas = parseInt(document.getElementById('tintas').value)||0;
+  const caras = parseInt(document.getElementById('caras').value)||1;
+  const ajuste = parseFloat(document.getElementById('ajuste').value)||0;
+  const modoFoto = document.getElementById('modoFoto').value;
+
+  if (!ancho||!largo||!calibre) return null;
+
+  const esLamina = prod==="LAMINA";
+  const pesoG = calcPesoUnitario(ancho, largo, calibre, matTec, esLamina);
+  const fotoVal = calcFoto(ancho, largo, imp, sellado, tintas, caras, prod, modoFoto);
+  const rtam = getRangoTam(ancho);
+
+  const kgReps = [30, 75, 150];
+  const labels = ["30–50 kg", "50–100 kg", "+100 kg"];
+  const escalones = kgReps.map((kg, i) => {
+    const rkg = getRangoKg(kg);
+    const pKg = buscarPrecio(prod, mat, rkg, rtam, imp, tintas, caras);
+    const pKgAj = pKg * (1 + ajuste/100);
+    const uds = pesoG>0 ? Math.round(kg*1000/pesoG) : 0;
+    const kgReal = Math.round(uds*pesoG/1000);
+    const totalMat = kgReal * pKgAj;
+    return {
+      label: labels[i], kgReal, uds,
+      precioUnit: pKgAj * pesoG / 1000,
+      totalMat,
+      fotoVal,
+      totalGen: totalMat + (modoFoto==="INCLUIR EN TOTAL" ? fotoVal : 0)
+    };
+  });
+
+  return { escalones, pesoG, fotoVal, modoFoto, prod, mat, matTec, imp, sellado, tintas, caras, calibre, ancho, largo, ajuste };
+}
+
+function fmt(n) { return '$'+Math.round(n).toLocaleString('es-CO'); }
+function fmtN(n) { return Math.round(n).toLocaleString('es-CO'); }
+
+function actualizar() {
+  const d = calcular();
+  if (!d) return;
+  ultimoResultado = d;
+
+  // Update header num
+  document.getElementById('headerNum').textContent = document.getElementById('numCot').value;
+
+  // Preview tab
+  const e0 = d.escalones[0];
+  document.getElementById('prev-total').textContent = fmt(e0.totalGen);
+  document.getElementById('prev-peso').textContent = `Peso unitario: ${d.pesoG.toFixed(4)} g  ·  ${d.pesoG.toFixed(4)} kg/millar`;
+
+  const fotoTxt = d.fotoVal > 0
+    ? `${fmt(d.fotoVal)} (${d.modoFoto})`
+    : 'Sin fotopolímeros';
+  document.getElementById('prev-foto').innerHTML = `<span>Fotopolímeros</span><span>${fotoTxt}</span>`;
+
+  // Pills
+  document.getElementById('prev-pills').innerHTML = [
+    d.prod.replace('BOLSA-BOLSILLO','Bolsa/Bolsillo'),
+    d.mat, d.matTec, d.imp,
+    `${d.ancho}×${d.largo} cm`,
+    `Cal ${d.calibre} mil`,
+    `${d.tintas} tinta(s)`,
+    `${d.caras} cara(s)`
+  ].map(t=>`<span class="tech-pill">${t}</span>`).join('');
+
+  // Escalones
+  document.getElementById('escalones-container').innerHTML = d.escalones.map((e,i)=>`
+    <div class="escalon-card esc-${i}">
+      <div class="escalon-header">
+        <span class="escalon-rango">${e.label}</span>
+        <span class="escalon-cyreles">${
+          d.modoFoto==='NO COTIZAR'?'N/A':
+          d.modoFoto==='COTIZAR POR APARTE'?'POR APARTE':'INCLUIDOS'
+        }</span>
+      </div>
+      <div class="escalon-body">
+        <div class="escalon-row">
+          <span class="escalon-label">Kg reales estimados</span>
+          <span class="escalon-val">${fmtN(e.kgReal)} kg</span>
+        </div>
+        <div class="escalon-row">
+          <span class="escalon-label">Unidades mínimas</span>
+          <span class="escalon-val">${fmtN(e.uds)} uds</span>
+        </div>
+        <div class="escalon-row">
+          <span class="escalon-label">Precio por unidad</span>
+          <span class="escalon-val">${fmt(e.precioUnit)}</span>
+        </div>
+        <div class="escalon-total">
+          <span class="escalon-total-label">TOTAL MATERIAL</span>
+          <span class="escalon-total-val">${fmt(e.totalMat)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // PDF tab
+  const cliente = document.getElementById('cliente').value.toUpperCase();
+  const numCot = document.getElementById('numCot').value;
+  const dist = document.getElementById('distribuidor').value;
+  const hoy = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const valHasta = new Date(Date.now()+30*86400000).toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'2-digit'});
+
+  document.getElementById('pdf-num').textContent = `Cotización # ${numCot}`;
+  document.getElementById('pdf-fecha').textContent = `Fecha: ${hoy}  |  Válido hasta: ${valHasta}`;
+  document.getElementById('pdf-cliente').textContent = `Sres ${dist} — ${cliente}`;
+
+  const ref = `${d.prod} ${cliente}, MATERIAL: ${d.mat} - ${d.matTec}, ` +
+    `IMPRESIÓN: ${d.imp} ${d.tintas} COLOR(ES) ${d.caras} CARA(S), ` +
+    `DIMENSIONES: ${d.ancho} X ${d.largo} CM, CAL ${d.calibre} MIL. 100% BIODEGRADABLE.`;
+  document.getElementById('pdf-ref').textContent = ref;
+
+  const cyreles = d.modoFoto==='NO COTIZAR'?'N/A':
+    d.modoFoto==='COTIZAR POR APARTE'?'POR APARTE':'INCLUIDOS';
+
+  document.getElementById('pdf-tbody').innerHTML = d.escalones.map(e=>`
+    <tr>
+      <td>${fmtN(e.kgReal)}</td>
+      <td>${fmtN(e.uds)}</td>
+      <td>${fmt(e.precioUnit)}</td>
+      <td>${fmt(e.totalMat)}</td>
+      <td>${cyreles}</td>
+    </tr>
+  `).join('');
+
+  const totalGen = e0.totalMat + (d.modoFoto==="INCLUIR EN TOTAL"?d.fotoVal:0);
+  document.getElementById('pdf-resumen').innerHTML = `
+    <div class="resumen-title">ESCALÓN MÍNIMO (30–50 kg)</div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;">
+      <span style="color:rgba(255,255,255,0.75);font-size:12px;">Total material</span>
+      <span style="color:#fff;font-size:13px;">${fmt(e0.totalMat)}</span>
+    </div>
+    ${d.modoFoto!=='NO COTIZAR'?`
+    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+      <span style="color:rgba(255,255,255,0.75);font-size:12px;">Fotopolímeros ${d.modoFoto==='COTIZAR POR APARTE'?'(por aparte)':'(incluidos)'}</span>
+      <span style="color:#fff;font-size:12px;">${fmt(d.fotoVal)}</span>
+    </div>`:''}
+    <div style="border-top:1px solid rgba(255,255,255,0.2);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;">
+      <span style="color:#fff;font-size:14px;font-weight:800;">TOTAL GENERAL</span>
+      <span style="color:#69F0AE;font-size:18px;font-weight:900;">${fmt(totalGen)}</span>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GENERADOR PDF (jsPDF)
+// ═══════════════════════════════════════════════════════════════
+function generarPDF() {
+  if (!ultimoResultado) { showToast('Primero completa los datos'); return; }
+  const d = ultimoResultado;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'letter' });
+
+  const VERDE = [26,94,32];
+  const VERDE_MED = [46,125,50];
+  const VERDE_PALE = [232,245,233];
+  const BLANCO = [255,255,255];
+  const GRIS = [245,247,245];
+  const NEGRO = [27,46,27];
+
+  const cliente = document.getElementById('cliente').value.toUpperCase();
+  const numCot = document.getElementById('numCot').value;
+  const dist = document.getElementById('distribuidor').value;
+  const hoy = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const valHasta = new Date(Date.now()+30*86400000).toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'2-digit'});
+
+  // Encabezado
+  doc.setFillColor(...VERDE);
+  doc.rect(0,0,216,22,'F');
+  doc.setTextColor(...BLANCO);
+  doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.text('BP',14,14);
+  doc.setFontSize(14);
+  doc.text('BePack Solutions — COTIZACIÓN',26,14);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text(`Cali, Colombia  ·  PBX: (602) 400 97 28  ·  www.bepacksolutionscol.com`,14,20);
+
+  // Bloque cotización #
+  doc.setFillColor(...GRIS);
+  doc.rect(140,25,66,20,'F');
+  doc.setTextColor(...NEGRO);
+  doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text('Cotización #',142,31);
+  doc.text('Fecha',142,37);
+  doc.text('Válido hasta',142,43);
+  doc.setFont('helvetica','normal');
+  doc.text(numCot,175,31);
+  doc.text(hoy,175,37);
+  doc.text(valHasta,175,43);
+
+  // Info empresa
+  doc.setTextColor(31,78,121);
+  doc.setFontSize(8);
+  doc.text('Cali – Colombia',14,30);
+  doc.text('www.bepacksolutionscol.com',14,35);
+  doc.text('PBX: (602) 400 97 28',14,40);
+  doc.text('PLANTA CALI: CALLE 31 # 2 – 04 Barrio: Santander',14,45);
+
+  // Cliente
+  doc.setTextColor(...NEGRO);
+  doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text(`Sres ${dist}`,14,56);
+  doc.text(`Cliente: ${cliente}`,14,62);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.text('Cordial saludo, me permito enviar la siguiente cotización, según su solicitud.',14,68);
+
+  // Descripción referencia
+  const ref = `${d.prod} ${cliente}, MATERIAL: ${d.mat} - ${d.matTec}, IMPRESIÓN: ${d.imp} ${d.tintas} COLOR(ES) ${d.caras} CARA(S), DIMENSIONES: ${d.ancho} X ${d.largo} CM, CAL ${d.calibre} MIL. 100% BIODEGRADABLE.`;
+
+  const cyreles = d.modoFoto==='NO COTIZAR'?'N/A':
+    d.modoFoto==='COTIZAR POR APARTE'?'POR APARTE':'INCLUIDOS';
+
+  // Tabla escalones
+  const headers = [['KG', 'REFERENCIA', 'CANT. MÍN.\nUNIDADES', 'PRECIO\nUNIT.', 'TOTAL\nANTES IVA', 'CYRELES']];
+  const rows = d.escalones.map(e => [
+    fmtN(e.kgReal),
+    ref,
+    fmtN(e.uds),
+    fmt(e.precioUnit),
+    fmt(e.totalMat),
+    cyreles
+  ]);
+
+  doc.autoTable({
+    startY: 73,
+    head: headers,
+    body: rows,
+    theme: 'grid',
+    headStyles: { fillColor: VERDE, textColor: BLANCO, fontSize: 8, fontStyle:'bold', halign:'center', cellPadding:4 },
+    bodyStyles: { fontSize: 8, textColor: NEGRO, cellPadding: 4 },
+    columnStyles: {
+      0: { halign:'center', cellWidth:14 },
+      1: { cellWidth:72 },
+      2: { halign:'center', cellWidth:20 },
+      3: { halign:'center', cellWidth:22 },
+      4: { halign:'center', cellWidth:22 },
+      5: { halign:'center', cellWidth:22 },
+    },
+    alternateRowStyles: { fillColor: GRIS },
+    didParseCell: (data) => {
+      if (data.section==='head') data.cell.styles.lineColor = BLANCO;
+    }
+  });
+
+  let y = doc.lastAutoTable.finalY + 5;
+
+  // Resumen
+  const e0 = d.escalones[0];
+  const totalGen = e0.totalMat + (d.modoFoto==="INCLUIR EN TOTAL"?d.fotoVal:0);
+
+  doc.setFillColor(...VERDE);
+  doc.roundedRect(130, y, 76, d.fotoVal>0?22:16, 2, 2, 'F');
+  doc.setTextColor(...BLANCO);
+  doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text('Total material',132,y+6);
+  doc.setFont('helvetica','normal');
+  doc.text(fmt(e0.totalMat),196,y+6,'right');
+  if (d.fotoVal > 0) {
+    doc.setFont('helvetica','bold');
+    doc.text(`Fotopolímeros (${d.modoFoto==='INCLUIR EN TOTAL'?'incluidos':'por aparte'})`,132,y+12);
+    doc.setFont('helvetica','normal');
+    doc.text(fmt(d.fotoVal),196,y+12,'right');
+    doc.setFont('helvetica','bold');
+    doc.text('TOTAL GENERAL',132,y+20);
+    doc.setFontSize(10);
+    doc.text(fmt(totalGen),196,y+20,'right');
+  } else {
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text('TOTAL GENERAL',132,y+13);
+    doc.text(fmt(totalGen),196,y+13,'right');
+  }
+
+  y += d.fotoVal>0 ? 28 : 22;
+
+  // Gracias
+  doc.setTextColor(...NEGRO);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Gracias por la atención y quedo atenta a cualquier inquietud.',14,y);
+  doc.text('Se recibe este documento firmado como aprobación.',14,y+5);
+
+  y += 12;
+
+  // Condiciones
+  doc.setFillColor(...VERDE_MED);
+  doc.rect(14,y,182,28,'F');
+  doc.setTextColor(...BLANCO);
+  doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+  doc.text('LOS PRECIOS ANTERIORES NO INCLUYEN IVA - Entrega: 2-5 días genéricos / 30-35 días hábiles personalizados',16,y+5);
+  doc.text('Condiciones de pago: 100% artes y clisés; 50% material antes de producción y 50% contraentrega.',16,y+10);
+  doc.text('La cantidad a entregar del material puede variar un 10% más o menos de la cantidad solicitada.',16,y+15);
+  doc.text('Los precios anteriores no incluyen IVA. Mercancía puesta en Cali.',16,y+20);
+  doc.setFont('helvetica','bold');
+  doc.text('LA COTIZACION ES PARA MERCANCIA PUESTA EN CALI. - LOS DISEÑOS SE DEBEN RECIBIR EN FORMATO AI',16,y+26);
+
+  y += 34;
+
+  // Firma
+  doc.setTextColor(...NEGRO);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('____________________',14,y);
+  doc.text('NOMBRE',14,y+5);
+  doc.text('CC.',14,y+10);
+  doc.text('CARGO',14,y+15);
+
+  // Guardar
+  const nombreArchivo = `COTIZACION_${numCot}_${cliente}.pdf`.replace(/[/\\:*?"<>|]/g,'-');
+  doc.save(nombreArchivo);
+  showToast('✓ PDF descargado');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ═══════════════════════════════════════════════════════════════
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const idx = ['datos','preview','pdf'].indexOf(name);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  actualizar();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ── SERVICE WORKER (offline) ──────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// Inicializar
+actualizar();
+</script>
+</body>
+</html>
